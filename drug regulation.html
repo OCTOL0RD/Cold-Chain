@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cold Storage Drug Regulation</title>
+  <link rel="stylesheet" href="drugs.css">
+</head>
+<body>
+
+  
+  <div id="routesPage" class="dashboard-card">
+    <div class="dashboard-header">
+      <div>
+        <h1>Active Routes</h1>
+        <p class="dashboard-subtitle">Live cold-chain pharmaceutical transit regulations</p>
+      </div>
+      <button type="button" id="topAddRouteBtn" class="header-add-btn">+ Add Route</button>
+    </div>
+
+    <div id="routeList" class="route-list"></div>
+  </div>
+
+  
+  <div id="formPage" class="form-card hidden">
+    <div class="form-top-nav">
+      <button type="button" id="viewRoutesBtn" class="back-dashboard-btn">
+        &larr; Active Routes (<span id="routeCountBadge">0</span>)
+      </button>
+    </div>
+
+    <h1>Cold Storage Drug Regulation Form</h1>
+
+    <form id="regulationForm">
+      <div class="form-group">
+        <label for="drugName">Drug Name</label>
+        <input type="text" id="drugName" name="drugName" placeholder="e.g., Insulin Glargine" required>
+      </div>
+
+      <div class="temp-row">
+        <div class="temp-group">
+          <label for="minTemp">Min Temp (°C)</label>
+          <input type="number" step="0.1" id="minTemp" name="minTemp" placeholder="2.0" required>
+        </div>
+
+        <div class="temp-group">
+          <label for="maxTemp">Max Temp (°C)</label>
+          <input type="number" step="0.1" id="maxTemp" name="maxTemp" placeholder="8.0" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="transportType">Transport Type</label>
+        <select id="transportType" name="transportType" required>
+          <option value="" disabled selected>-- Select Transport Type --</option>
+          <option value="Refrigerated">Refrigerated </option>
+          <option value="Ice Pack">Ice Pack</option>
+          
+        </select>
+      </div>
+
+      <h2>Route</h2>
+
+      <div class="form-group">
+        <label for="routeStart">Start</label>
+        <input type="text" id="routeStart" name="routeStart" placeholder="Origin city or facility" required>
+      </div>
+
+      <div class="form-group">
+        <label for="routeEnd">End</label>
+        <input type="text" id="routeEnd" name="routeEnd" placeholder="Destination city or warehouse" required>
+      </div>
+
+      <div id="errorMsg" class="error-msg">Min Temp must be lower than Max Temp.</div>
+
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  
+  <button type="button" id="addRouteBtn" class="fab-add" title="Add New Route">+</button>
+
+  
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">Remove Active Route?</div>
+      <p id="confirmModalText" class="modal-text">
+        Are you sure you want to remove this route? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancelRemoveBtn" class="modal-btn-cancel">Cancel</button>
+        <button type="button" id="confirmRemoveBtn" class="modal-btn-confirm">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="drugs.js"></script>
+</body>
+</html>
