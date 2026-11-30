@@ -1,0 +1,90 @@
+#include <WiFi.h>
+#include <WebServer.h>
+#include <DHT22.h>
+
+const char* ssid = "ESP32_ACCESS_POINT";
+const char* password = "qwerty1234";
+
+#define DHTPIN 4
+DHT22 dht22(DHTPIN);
+
+float temperature = 0;
+float humidity = 0;
+bool sensorOk = false;
+unsigned long lastRead = 0;
+const unsigned long readInterval = 3000;
+
+WebServer server(80);
+
+void handleRoot() {
+  String html = "<!DOCTYPE html><html><head>";
+  html += "<meta name='viewport' content='width=device-width, initial-scale=1'>";
+  html += "<meta http-equiv='refresh' content='5'>";
+  html += "<link rel='icon' href='data:,'>";
+  html += "<style>";
+  html += "html{font-family:Helvetica;text-align:center;}";
+  html += ".card{border:2px solid #ccc;border-radius:10px;padding:10px 30px;margin:15px auto;max-width:300px;}";
+  html += ".value{font-size:36px;font-weight:bold;}";
+  html += "</style></head><body>";
+  html += "<h1>ESP32 Web Server</h1>";
+  html += "<div class='card'>";
+
+  if (sensorOk) {
+    html += "<p>Temperature</p>";
+    html += "<p class='value'>" + String(temperature, 1) + " &deg;C</p>";
+    html += "<p>Humidity</p>";
+    html += "<p class='value'>" + String(humidity, 1) + " %</p>";
+  } else {
+    html += "<p>Sensor is not available right now</p>";
+  }
+
+  html += "</div></body></html>";
+  server.send(200, "text/html", html);
+}
+
+void readSensor() {
+  float t = dht22.getTemperature();
+  float h = dht22.getHumidity();
+
+  if (dht22.getLastError() != dht22.OK) {
+    sensorOk = false;
+    Serial.print("Sensor error: ");
+    Serial.println(dht22.getLastError());
+    return;
+  }
+
+  temperature = t;
+  humidity = h;
+  sensorOk = true;
+
+  Serial.print("Temperature is ");
+  Serial.print(temperature);
+  Serial.println(" *C");
+  Serial.print("Humidity in % is : ");
+  Serial.print(humidity);
+  Serial.println(" %");
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(ssid, password);
+
+  Serial.println("ESP32 Wi-Fi Access Point ready!");
+  Serial.print("AP IP address: ");
+  Serial.println(WiFi.softAPIP());
+
+  server.on("/", handleRoot);
+  server.begin();
+  Serial.println("HTTP server started");
+}
+
+void loop() {
+  server.handleClient();
+
+  if (millis() - lastRead >= readInterval) {
+    lastRead = millis();
+    readSensor();
+  }
+}
